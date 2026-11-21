@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Checkout | INFRN</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+
+  <style>
+    .checkout-page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 22px 80px;
+    }
+
+    .checkout-page h1 { text-align: left; }
+    .checkout-page label {
+      display: block;
+      margin: 18px 0 8px;
+      color: #aaa;
+      letter-spacing: 1px;
+    }
+
+    .checkout-page input,
+    .checkout-page textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px;
+      color: #f5f5f2;
+      background: #111310;
+      border: 1px solid #383b33;
+      font: inherit;
+    }
+
+    .checkout-page textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .checkout-items {
+      margin: 24px 0;
+      border-top: 1px solid #30322d;
+    }
+
+    .checkout-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #30322d;
+      color: #aaa;
+    }
+
+    .demo-warning,
+    .checkout-message {
+      color: #d7ff43;
+      line-height: 1.6;
+    }
+
+    .demo-submit {
+      width: 100%;
+      margin-top: 24px;
+      padding: 18px;
+      border: 0;
+      background: #d7ff43;
+      color: #080908;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .back-to-bag {
+      display: inline-block;
+      margin-top: 22px;
+      color: #d7ff43;
+    }
+
+    .checkout-result {
+      margin-top: 28px;
+      padding: 22px;
+      border: 1px solid #d7ff43;
+    }
+
+    .checkout-result strong {
+      color: #d7ff43;
+      font-size: 1.3em;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="site-shell">
+    <header class="navbar">
+      <button class="icon-button" id="menu-button"
+              aria-label="Open menu" aria-expanded="false"
+              aria-controls="navigation">
+        <span aria-hidden="true">☰</span>
+      </button>
+
+      <a href="index.html" class="logo">INFRN</a>
+
+      <a href="bag.html" class="icon-button bag-button"
+         aria-label="Your shopping bag">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24"
+             height="24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M5 8h14l1 13H4L5 8Z"></path>
+          <path d="M9 8a3 3 0 0 1 6 0"></path>
+        </svg>
+      </a>
+    </header>
+
+    <nav id="navigation" class="navigation" hidden>
+      <a href="index.html">Home</a>
+      <a href="index.html#collection">Collection</a>
+      <a href="index.html#about">Our Story</a>
+      <a href="bag.html">Bag</a>
+      <a href="orders.html">My Orders</a>
+    </nav>
+
+    <main class="checkout-page">
+      <p class="eyebrow">INFRN / DEMO CHECKOUT</p>
+      <h1>Delivery details</h1>
+      <p class="demo-warning">
+        Demo only. No payment will be taken and no real order will be placed.
+        Use sample details while trying it.
+      </p>
+
+      <h2>Your items</h2>
+      <div class="checkout-items" id="checkout-items"></div>
+
+      <form id="demo-checkout-form">
+        <label for="customer-name">Full name</label>
+        <input id="customer-name" name="name" autocomplete="name" required>
+
+        <label for="customer-email">Email</label>
+        <input id="customer-email" name="email" type="email"
+               autocomplete="email" required>
+
+        <label for="customer-phone">Phone</label>
+        <input id="customer-phone" name="phone" type="tel"
+               autocomplete="tel" required>
+
+        <label for="customer-address">Delivery address</label>
+        <textarea id="customer-address" name="address"
+                  autocomplete="street-address" required></textarea>
+
+        <label for="customer-city">City</label>
+        <input id="customer-city" name="city" autocomplete="address-level2"
+               required>
+
+        <label for="customer-postal">Postal code</label>
+        <input id="customer-postal" name="postal"
+               autocomplete="postal-code" required>
+
+        <button class="demo-submit" type="submit">
+          CONTINUE TO PAYMENT
+        </button>
+      </form>
+
+      <div class="checkout-result" id="checkout-result" hidden>
+        <h2>Demo reference created</h2>
+        <p>Your reference number is:</p>
+        <strong id="reference-number"></strong>
+        <p>Save it to try the My Orders lookup. This is a demo, not a placed order.</p>
+      </div>
+
+      <p class="checkout-message" id="checkout-message" role="status"></p>
+      <a class="back-to-bag" href="bag.html">← Back to your bag</a>
+    </main>
+  </div>
+
+  <script>
+    const itemsBox = document.getElementById("checkout-items");
+    const form = document.getElementById("demo-checkout-form");
+    const resultBox = document.getElementById("checkout-result");
+    const referenceText = document.getElementById("reference-number");
+    const message = document.getElementById("checkout-message");
+
+    function readBag() {
+      try {
+        const items = JSON.parse(localStorage.getItem("infrnBag") || "[]");
+        return Array.isArray(items) ? items : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const bag = readBag();
+
+    if (bag.length === 0) {
+      itemsBox.textContent = "Your bag is empty.";
+      form.hidden = true;
+      message.textContent = "Add an item to your bag before checkout.";
+    } else {
+      bag.forEach(item => {
+        const line = document.createElement("div");
+        line.className = "checkout-item";
+        line.textContent = (item.name || "INFRN item") +
+          " — Size " + (item.size || "—") + " — Price coming later";
+        itemsBox.append(line);
+      });
+    }
+
+   form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (bag.length === 0) return;
+
+  const data = new FormData(form);
+
+  const checkoutDraft = {
+    name: data.get("name"),
+    email: data.get("email"),
+    phone: data.get("phone"),
+    address: data.get("address"),
+    city: data.get("city"),
+    postal: data.get("postal"),
+    items: bag
+  };
+
+  localStorage.setItem(
+    "infrnCheckoutDraft",
+    JSON.stringify(checkoutDraft)
+  );
+
+  window.location.href = "payment.html";
+});
+  </script>
+</body>
+</html>

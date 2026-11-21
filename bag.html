@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Bag | INFRN</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .bag-page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 22px 80px;
+    }
+
+    .bag-page h1 {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .bag-intro,
+    .demo-note,
+    .empty-bag {
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .bag-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 22px 0;
+      border-bottom: 1px solid #30322d;
+    }
+
+    .bag-line h2 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    .bag-line p {
+      color: #aaa;
+      margin: 0;
+    }
+
+    .remove-item {
+      color: #d7ff43;
+      background: transparent;
+      border: 1px solid #44483b;
+      padding: 10px 14px;
+    }
+
+    .bag-checkout {
+      display: block;
+      margin-top: 28px;
+      padding: 18px;
+      background: #d7ff43;
+      color: #080908;
+      text-align: center;
+      text-decoration: none;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .bag-checkout[hidden] {
+      display: none;
+    }
+  </style>
+
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <div class="site-shell">
+    <header class="navbar">
+      <button class="icon-button" id="menu-button"
+              aria-label="Open menu" aria-expanded="false"
+              aria-controls="navigation">
+        <span aria-hidden="true">☰</span>
+      </button>
+
+      <a href="index.html" class="logo">INFRN</a>
+
+      <a href="bag.html" class="icon-button bag-button"
+         aria-label="Your shopping bag">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24"
+             height="24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M5 8h14l1 13H4L5 8Z"></path>
+          <path d="M9 8a3 3 0 0 1 6 0"></path>
+        </svg>
+      </a>
+    </header>
+
+    <nav id="navigation" class="navigation" hidden>
+      <a href="index.html">Home</a>
+      <a href="index.html#collection">Collection</a>
+      <a href="index.html#about">Our Story</a>
+      <a href="bag.html">Bag</a>
+      <a href="orders.html">My Orders</a>
+    </nav>
+
+    <main class="bag-page">
+      <p class="eyebrow">INFRN / YOUR SELECTION</p>
+      <h1>Your Bag</h1>
+      <p class="bag-intro">Review your selected pieces before checkout.</p>
+
+      <div id="bag-items"></div>
+      <p class="empty-bag" id="empty-bag" hidden>Your bag is empty.</p>
+
+      <p class="demo-note">
+        Demo checkout only — no order or payment will be made.
+      </p>
+
+      <a class="bag-checkout" id="checkout-link"
+         href="checkout.html" hidden>
+        CONTINUE TO DEMO CHECKOUT →
+      </a>
+    </main>
+  </div>
+
+  <script>
+    const bagItems = document.getElementById("bag-items");
+    const emptyBag = document.getElementById("empty-bag");
+    const checkoutLink = document.getElementById("checkout-link");
+
+    function showBag() {
+      let bag = [];
+
+      try {
+        bag = JSON.parse(localStorage.getItem("infrnBag") || "[]");
+        if (!Array.isArray(bag)) bag = [];
+      } catch {
+        bag = [];
+      }
+
+      bagItems.replaceChildren();
+      emptyBag.hidden = bag.length > 0;
+      checkoutLink.hidden = bag.length === 0;
+
+      bag.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "bag-line";
+
+        const details = document.createElement("div");
+        const name = document.createElement("h2");
+        name.textContent = item.name || "INFRN item";
+        const size = document.createElement("p");
+        size.textContent = "Size: " + (item.size || "—");
+
+        details.append(name, size);
+
+        const remove = document.createElement("button");
+        remove.className = "remove-item";
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          bag.splice(index, 1);
+          localStorage.setItem("infrnBag", JSON.stringify(bag));
+          showBag();
+        });
+
+        row.append(details, remove);
+        bagItems.append(row);
+      });
+    }
+
+    showBag();
+  </script>
+</body>
+</html>

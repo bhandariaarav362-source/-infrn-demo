@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080908">
+  <title>INFRN | My Orders</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #080908;
+      color: #f4f4ef;
+      font-family: Arial, sans-serif;
+    }
+
+    .page {
+      width: min(100%, 760px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 22px 60px;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 22px;
+      border-bottom: 1px solid #292b26;
+    }
+
+    .menu-button, .bag-button {
+      color: #f4f4ef;
+      background: none;
+      border: 0;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .logo {
+      color: #f4f4ef;
+      text-decoration: none;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -2px;
+    }
+
+    .navigation {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 16px;
+      background: #101110;
+    }
+
+    .navigation[hidden] { display: none; }
+
+    .navigation a {
+      padding: 14px 4px;
+      color: #f4f4ef;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid #292b26;
+    }
+
+    main { padding-top: 44px; }
+
+    .eyebrow {
+      color: #c9ff32;
+      letter-spacing: 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 12px 0;
+      font-size: clamp(38px, 10vw, 64px);
+    }
+
+    .intro, .note {
+      color: #aaa;
+      line-height: 1.6;
+      font-size: 18px;
+    }
+
+    label {
+      display: block;
+      margin: 28px 0 10px;
+      color: #aaa;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px;
+      color: #f4f4ef;
+      background: #101110;
+      border: 1px solid #373a32;
+      font-size: 18px;
+    }
+
+    button.search {
+      width: 100%;
+      margin-top: 14px;
+      padding: 18px;
+      background: #c9ff32;
+      border: 0;
+      color: #080908;
+      font-weight: 800;
+      letter-spacing: 2px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .result {
+      margin-top: 28px;
+      padding: 22px;
+      border: 1px solid #c9ff32;
+    }
+
+    .result h2 { margin-top: 0; }
+    .reference {
+      color: #c9ff32;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .items { padding-left: 20px; line-height: 1.8; }
+    .back { display: inline-block; margin-top: 28px; color: #c9ff32; text-decoration: none; }
+    .bag-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f4f4ef;
+}
+
+.bag-button svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <button class="menu-button" id="menu-button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <a class="logo" href="index.html">INFRN</a>
+      <a class="bag-button" href="bag.html" aria-label="Shopping bag">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 8h14l1 13H4L5 8Z"></path>
+    <path d="M9 8a3 3 0 0 1 6 0"></path>
+  </svg>
+</a>
+    </header>
+
+    <nav class="navigation" id="navigation" hidden>
+      <a href="index.html">Home</a>
+      <a href="index.html#collection">Collection</a>
+      <a href="index.html#about">Our Story</a>
+      <a href="bag.html">Bag</a>
+      <a href="orders.html">My Orders</a>
+    </nav>
+
+    <main>
+      <p class="eyebrow">INFRN / Order lookup</p>
+      <h1>My Orders</h1>
+      <p class="intro">Enter the reference number you received to view your demo order.</p>
+
+      <form id="lookup-form">
+        <label for="reference">Reference number</label>
+        <input id="reference" name="reference" placeholder="Example: IF-CDBBNR" autocomplete="off" required>
+        <button class="search" type="submit">FIND MY ORDER</button>
+      </form>
+
+      <div id="message" class="note" role="status"></div>
+      <section id="result" class="result" hidden></section>
+
+      <a class="back" href="index.html">← Back to home</a>
+    </main>
+  </div>
+
+  <script>
+    const menuButton = document.getElementById("menu-button");
+    const navigation = document.getElementById("navigation");
+
+    menuButton.addEventListener("click", () => {
+      navigation.hidden = !navigation.hidden;
+      menuButton.setAttribute("aria-expanded", String(!navigation.hidden));
+    });
+
+    document.getElementById("lookup-form").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const enteredReference = document
+        .getElementById("reference")
+        .value
+        .trim()
+        .toUpperCase();
+
+      let orders = [];
+
+      try {
+        orders = JSON.parse(localStorage.getItem("infrnOrders") || "[]");
+        if (!Array.isArray(orders)) orders = [];
+      } catch {
+        orders = [];
+      }
+
+      const order = orders.find(item =>
+        String(item.reference || "").toUpperCase() === enteredReference
+      );
+
+      const message = document.getElementById("message");
+      const result = document.getElementById("result");
+
+      result.hidden = true;
+      result.replaceChildren();
+
+      if (!order) {
+        message.textContent = "We couldn't find that reference in this browser. Check the number and try again.";
+        return;
+      }
+
+      message.textContent = "";
+
+      const title = document.createElement("h2");
+      title.textContent = "Demo order found";
+      result.appendChild(title);
+
+      const ref = document.createElement("p");
+      ref.textContent = "Reference: " + order.reference;
+      ref.className = "reference";
+      result.appendChild(ref);
+
+      const status = document.createElement("p");
+      status.textContent = "Status: " + (order.status || "DEMO — NOT PAID");
+      result.appendChild(status);
+
+      const list = document.createElement("ul");
+      list.className = "items";
+
+      (order.items || []).forEach(item => {
+        const row = document.createElement("li");
+        row.textContent = (item.name || "INFRN item") + " — Size " + (item.size || "—");
+        list.appendChild(row);
+      });
+
+      result.appendChild(list);
+
+      const note = document.createElement("p");
+      note.className = "note";
+      note.textContent = "This is a demo lookup stored in this browser. It is not a real order.";
+      result.appendChild(note);
+
+      result.hidden = false;
+    });
+  </script>
+</body>
+</html>

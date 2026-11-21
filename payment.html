@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment | INFRN</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+
+  <style>
+    .payment-page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 22px 80px;
+    }
+
+    .payment-page h1 { text-align: left; }
+
+    .payment-warning,
+    .payment-note,
+    .payment-status {
+      color: #d7ff43;
+      line-height: 1.6;
+    }
+
+    .payment-option {
+      display: block;
+      margin: 14px 0;
+      padding: 18px;
+      border: 1px solid #383b33;
+      background: #111310;
+    }
+
+    .payment-option input { accent-color: #d7ff43; }
+
+    .demo-card-fields {
+      display: none;
+      margin: 18px 0;
+    }
+
+    .demo-card-fields.show { display: block; }
+
+    .demo-card-fields label {
+      display: block;
+      margin: 14px 0 7px;
+      color: #aaa;
+    }
+
+    .demo-card-fields input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px;
+      color: #f5f5f2;
+      background: #111310;
+      border: 1px solid #383b33;
+      font: inherit;
+    }
+
+    .demo-order-button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 18px;
+      border: 0;
+      background: #d7ff43;
+      color: #080908;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .payment-result {
+      margin-top: 28px;
+      padding: 22px;
+      border: 1px solid #d7ff43;
+    }
+
+    .payment-result strong {
+      color: #d7ff43;
+      font-size: 1.3em;
+      letter-spacing: 2px;
+    }
+
+    .payment-back {
+      display: inline-block;
+      margin-top: 22px;
+      color: #d7ff43;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="site-shell">
+    <header class="navbar">
+      <button class="icon-button" id="menu-button"
+              aria-label="Open menu" aria-expanded="false"
+              aria-controls="navigation">
+        <span aria-hidden="true">☰</span>
+      </button>
+
+      <a href="index.html" class="logo">INFRN</a>
+
+      <a href="bag.html" class="icon-button bag-button"
+         aria-label="Your shopping bag">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24"
+             height="24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M5 8h14l1 13H4L5 8Z"></path>
+          <path d="M9 8a3 3 0 0 1 6 0"></path>
+        </svg>
+      </a>
+    </header>
+
+    <nav id="navigation" class="navigation" hidden>
+      <a href="index.html">Home</a>
+      <a href="index.html#collection">Collection</a>
+      <a href="index.html#about">Our Story</a>
+      <a href="bag.html">Bag</a>
+      <a href="orders.html">My Orders</a>
+    </nav>
+
+    <main class="payment-page">
+      <p class="eyebrow">INFRN / PAYMENT</p>
+      <h1>Choose a payment method</h1>
+
+      <p class="payment-warning">
+        Demo only — no payment will be processed. Never enter real card,
+        CVV, UPI PIN or Paytm details here.
+      </p>
+
+      <label class="payment-option">
+        <input type="radio" name="demo-method" value="Card">
+        Credit or debit card
+      </label>
+
+      <div class="demo-card-fields" id="demo-card-fields">
+        <p class="payment-note">Sample fields for the design preview only.</p>
+
+        <label for="demo-card-number">Card number</label>
+        <input id="demo-card-number" type="text"
+               placeholder="Demo only — do not use a real card"
+               autocomplete="off">
+
+        <label for="demo-card-name">Name on card</label>
+        <input id="demo-card-name" type="text"
+               placeholder="Sample name"
+               autocomplete="off">
+
+        <label for="demo-card-expiry">Expiry date</label>
+        <input id="demo-card-expiry" type="text"
+               placeholder="MM / YY"
+               autocomplete="off">
+
+        <label for="demo-card-cvv">Security code</label>
+        <input id="demo-card-cvv" type="text"
+               placeholder="Demo only"
+               autocomplete="off">
+      </div>
+
+      <label class="payment-option">
+        <input type="radio" name="demo-method" value="UPI">
+        UPI
+      </label>
+
+      <label class="payment-option">
+        <input type="radio" name="demo-method" value="Paytm">
+        Paytm
+      </label>
+
+      <p class="payment-note">
+        You can create the demo order without choosing a method or filling
+        in any payment fields.
+      </p>
+
+      <button class="demo-order-button" id="place-demo-order" type="button">
+        PLACE DEMO ORDER
+      </button>
+
+      <p class="payment-status" id="payment-status" role="status"></p>
+
+      <div class="payment-result" id="payment-result" hidden>
+        <h2>Demo reference created</h2>
+        <p>Your reference number:</p>
+        <strong id="order-reference"></strong>
+        <p>This is a demo record only. No payment was taken and no real order was placed.</p>
+      </div>
+
+      <a class="payment-back" href="checkout.html">← Back to delivery details</a>
+    </main>
+  </div>
+
+  <script>
+    const orderButton = document.getElementById("place-demo-order");
+    const cardFields = document.getElementById("demo-card-fields");
+    const statusText = document.getElementById("payment-status");
+    const resultBox = document.getElementById("payment-result");
+    const referenceOutput = document.getElementById("order-reference");
+
+    document.querySelectorAll('input[name="demo-method"]').forEach(option => {
+      option.addEventListener("change", () => {
+        cardFields.classList.toggle("show", option.value === "Card" && option.checked);
+      });
+    });
+
+    orderButton.addEventListener("click", () => {
+      let draft;
+
+      try {
+        draft = JSON.parse(localStorage.getItem("infrnCheckoutDraft") || "null");
+      } catch {
+        draft = null;
+      }
+
+      if (!draft || !Array.isArray(draft.items) || draft.items.length === 0) {
+        statusText.textContent =
+          "No checkout details found. Return to your bag and start again.";
+        return;
+      }
+
+      const reference =
+        "IF-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+
+      const selectedMethod =
+        document.querySelector('input[name="demo-method"]:checked');
+
+      let orders = [];
+
+      try {
+        orders = JSON.parse(localStorage.getItem("infrnOrders") || "[]");
+        if (!Array.isArray(orders)) orders = [];
+      } catch {
+        orders = [];
+      }
+
+      orders.push({
+        ...draft,
+        reference,
+        paymentMethod: selectedMethod ? selectedMethod.value : "Not selected",
+        status: "DEMO — NOT PAID",
+        createdAt: new Date().toISOString()
+      });
+
+      localStorage.setItem("infrnOrders", JSON.stringify(orders));
+
+      // Payment field values are not read or saved.
+      localStorage.removeItem("infrnCheckoutDraft");
+
+      referenceOutput.textContent = reference;
+      resultBox.hidden = false;
+      statusText.textContent = "";
+      resultBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  </script>
+</body>
+</html>

@@ -3,86 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Payment | INFRN</title>
+  <meta name="theme-color" content="#080908">
+  <title>Secure Payment | INFRN</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
 
   <style>
     .payment-page {
-      max-width: 760px;
+      width: min(100% - 36px, 900px);
       margin: 0 auto;
-      padding: 48px 22px 80px;
+      padding: 48px 0 80px;
     }
 
-    .payment-page h1 { text-align: left; }
+    .payment-page h1 {
+      margin: 12px 0;
+      text-align: left;
+      font-size: clamp(38px, 8vw, 64px);
+    }
 
-    .payment-warning,
-    .payment-note,
+    .payment-intro,
+    .payment-safe,
     .payment-status {
-      color: #d7ff43;
-      line-height: 1.6;
+      color: #aaa;
+      line-height: 1.7;
     }
 
-    .payment-option {
-      display: block;
-      margin: 14px 0;
-      padding: 18px;
-      border: 1px solid #383b33;
+    .payment-columns {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .payment-panel {
+      padding: 24px;
+      border: 1px solid #30322d;
       background: #111310;
     }
 
-    .payment-option input { accent-color: #d7ff43; }
-
-    .demo-card-fields {
-      display: none;
-      margin: 18px 0;
+    .payment-panel h2 {
+      margin: 0 0 20px;
+      font-size: 20px;
     }
 
-    .demo-card-fields.show { display: block; }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid #30322d;
+      color: #ddd;
+    }
 
-    .demo-card-fields label {
+    .order-item small {
       display: block;
-      margin: 14px 0 7px;
+      margin-top: 4px;
       color: #aaa;
     }
 
-    .demo-card-fields input {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 14px;
-      color: #f5f5f2;
-      background: #111310;
-      border: 1px solid #383b33;
-      font: inherit;
+    .payment-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 18px;
+      border-top: 1px solid #30322d;
+      font-weight: bold;
     }
 
-    .demo-order-button {
+    .payment-total span:last-child {
+      color: #d7ff43;
+    }
+
+    .pay-button {
       width: 100%;
-      margin-top: 24px;
+      margin-top: 22px;
       padding: 18px;
       border: 0;
       background: #d7ff43;
       color: #080908;
-      font-weight: bold;
+      font-weight: 800;
       letter-spacing: 2px;
+      cursor: pointer;
+    }
+
+    .pay-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .payment-safe {
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    .payment-status {
+      min-height: 28px;
+      margin-top: 18px;
+    }
+
+    .payment-status.error {
+      color: #ff7777;
     }
 
     .payment-result {
-      margin-top: 28px;
+      margin-top: 26px;
       padding: 22px;
       border: 1px solid #d7ff43;
     }
 
+    .payment-result h2 {
+      margin: 0 0 12px;
+    }
+
     .payment-result strong {
+      display: block;
+      margin: 10px 0;
       color: #d7ff43;
-      font-size: 1.3em;
-      letter-spacing: 2px;
+      font-size: 1.4rem;
+      overflow-wrap: anywhere;
     }
 
     .payment-back {
       display: inline-block;
-      margin-top: 22px;
+      margin-top: 20px;
       color: #d7ff43;
+    }
+
+    @media (max-width: 700px) {
+      .payment-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .payment-panel {
+        padding: 20px;
+      }
     }
   </style>
 </head>
@@ -90,19 +144,28 @@
 <body>
   <div class="site-shell">
     <header class="navbar">
-      <button class="icon-button" id="menu-button"
-              aria-label="Open menu" aria-expanded="false"
+      <button class="icon-button"
+              id="menu-button"
+              type="button"
+              aria-label="Open menu"
+              aria-expanded="false"
               aria-controls="navigation">
         <span aria-hidden="true">☰</span>
       </button>
 
       <a href="index.html" class="logo">INFRN</a>
 
-      <a href="bag.html" class="icon-button bag-button"
+      <a href="bag.html"
+         class="icon-button bag-button"
          aria-label="Your shopping bag">
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="24"
-             height="24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round"
+        <svg aria-hidden="true"
+             viewBox="0 0 24 24"
+             width="24"
+             height="24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
              stroke-linejoin="round">
           <path d="M5 8h14l1 13H4L5 8Z"></path>
           <path d="M9 8a3 3 0 0 1 6 0"></path>
@@ -119,136 +182,286 @@
     </nav>
 
     <main class="payment-page">
-      <p class="eyebrow">INFRN / PAYMENT</p>
-      <h1>Choose a payment method</h1>
-
-      <p class="payment-warning">
-        Demo only — no payment will be processed. Never enter real card,
-        CVV, UPI PIN or Paytm details here.
+      <p class="eyebrow">INFRN / SECURE CHECKOUT</p>
+      <h1>Review &amp; pay.</h1>
+      <p class="payment-intro">
+        Review your items, then continue to secure payment.
       </p>
 
-      <label class="payment-option">
-        <input type="radio" name="demo-method" value="Card">
-        Credit or debit card
-      </label>
+      <div class="payment-columns">
+        <section class="payment-panel">
+          <h2>Your order</h2>
+          <div id="order-items"></div>
 
-      <div class="demo-card-fields" id="demo-card-fields">
-        <p class="payment-note">Sample fields for the design preview only.</p>
+          <div class="payment-total">
+            <span>Order total</span>
+            <span id="order-total">Calculated securely at payment</span>
+          </div>
 
-        <label for="demo-card-number">Card number</label>
-        <input id="demo-card-number" type="text"
-               placeholder="Demo only — do not use a real card"
-               autocomplete="off">
+          <button class="pay-button"
+                  id="pay-button"
+                  type="button">
+            PAY SECURELY
+          </button>
 
-        <label for="demo-card-name">Name on card</label>
-        <input id="demo-card-name" type="text"
-               placeholder="Sample name"
-               autocomplete="off">
+          <p class="payment-safe">
+            Razorpay securely collects your payment details. INFRN does not
+            receive or store your full card number.
+          </p>
+        </section>
 
-        <label for="demo-card-expiry">Expiry date</label>
-        <input id="demo-card-expiry" type="text"
-               placeholder="MM / YY"
-               autocomplete="off">
-
-        <label for="demo-card-cvv">Security code</label>
-        <input id="demo-card-cvv" type="text"
-               placeholder="Demo only"
-               autocomplete="off">
+        <section class="payment-panel">
+          <h2>Delivery details</h2>
+          <div id="delivery-details">
+            <p>Your saved checkout details will appear here.</p>
+          </div>
+          <a class="payment-back" href="checkout.html">
+            ← Edit delivery details
+          </a>
+        </section>
       </div>
-
-      <label class="payment-option">
-        <input type="radio" name="demo-method" value="UPI">
-        UPI
-      </label>
-
-      <label class="payment-option">
-        <input type="radio" name="demo-method" value="Paytm">
-        Paytm
-      </label>
-
-      <p class="payment-note">
-        You can create the demo order without choosing a method or filling
-        in any payment fields.
-      </p>
-
-      <button class="demo-order-button" id="place-demo-order" type="button">
-        PLACE DEMO ORDER
-      </button>
 
       <p class="payment-status" id="payment-status" role="status"></p>
 
-      <div class="payment-result" id="payment-result" hidden>
-        <h2>Demo reference created</h2>
-        <p>Your reference number:</p>
+      <section class="payment-result" id="payment-result" hidden>
+        <h2>Payment confirmed</h2>
+        <p>Your order reference:</p>
         <strong id="order-reference"></strong>
-        <p>This is a demo record only. No payment was taken and no real order was placed.</p>
-      </div>
-
-      <a class="payment-back" href="checkout.html">← Back to delivery details</a>
+        <a class="payment-back" href="orders.html">VIEW MY ORDER →</a>
+      </section>
     </main>
   </div>
 
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
   <script>
-    const orderButton = document.getElementById("place-demo-order");
-    const cardFields = document.getElementById("demo-card-fields");
+    const payButton = document.getElementById("pay-button");
     const statusText = document.getElementById("payment-status");
     const resultBox = document.getElementById("payment-result");
-    const referenceOutput = document.getElementById("order-reference");
+    const deliveryBox = document.getElementById("delivery-details");
+    const itemsBox = document.getElementById("order-items");
 
-    document.querySelectorAll('input[name="demo-method"]').forEach(option => {
-      option.addEventListener("change", () => {
-        cardFields.classList.toggle("show", option.value === "Card" && option.checked);
-      });
-    });
+    let checkoutDraft = null;
+    let paymentInProgress = false;
 
-    orderButton.addEventListener("click", () => {
-      let draft;
+    function setStatus(text, isError = false) {
+      statusText.textContent = text;
+      statusText.classList.toggle("error", isError);
+    }
 
+    function readDraft() {
       try {
-        draft = JSON.parse(localStorage.getItem("infrnCheckoutDraft") || "null");
+        return JSON.parse(
+          localStorage.getItem("infrnCheckoutDraft") || "null"
+        );
       } catch {
-        draft = null;
+        return null;
       }
+    }
 
-      if (!draft || !Array.isArray(draft.items) || draft.items.length === 0) {
-        statusText.textContent =
-          "No checkout details found. Return to your bag and start again.";
+    function showDraft() {
+      checkoutDraft = readDraft();
+
+      if (!checkoutDraft || !Array.isArray(checkoutDraft.items) ||
+          checkoutDraft.items.length === 0) {
+        itemsBox.textContent = "No checkout items found.";
+        deliveryBox.textContent =
+          "Return to your bag and enter your delivery details first.";
+        payButton.disabled = true;
+        setStatus("Checkout details are missing.", true);
         return;
       }
 
-      const reference =
-        "IF-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      itemsBox.replaceChildren();
 
-      const selectedMethod =
-        document.querySelector('input[name="demo-method"]:checked');
+      checkoutDraft.items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "order-item";
 
-      let orders = [];
+        const description = document.createElement("span");
+        description.textContent =
+          (item.name || item.product_name || "INFRN item") +
+          " — Size " + (item.size || "—");
 
-      try {
-        orders = JSON.parse(localStorage.getItem("infrnOrders") || "[]");
-        if (!Array.isArray(orders)) orders = [];
-      } catch {
-        orders = [];
-      }
+        const quantity = document.createElement("small");
+        quantity.textContent = "Quantity: " + (item.quantity || 1);
+        description.appendChild(quantity);
 
-      orders.push({
-        ...draft,
-        reference,
-        paymentMethod: selectedMethod ? selectedMethod.value : "Not selected",
-        status: "DEMO — NOT PAID",
-        createdAt: new Date().toISOString()
+        const price = document.createElement("span");
+        price.textContent = "";
+
+        row.append(description, price);
+        itemsBox.appendChild(row);
       });
 
-      localStorage.setItem("infrnOrders", JSON.stringify(orders));
+      const details = [
+        checkoutDraft.name,
+        checkoutDraft.email,
+        checkoutDraft.phone,
+        checkoutDraft.address,
+        checkoutDraft.city,
+        checkoutDraft.state,
+        checkoutDraft.postal,
+        checkoutDraft.country
+      ].filter(Boolean);
 
-      // Payment field values are not read or saved.
-      localStorage.removeItem("infrnCheckoutDraft");
+      deliveryBox.replaceChildren();
+      details.forEach(value => {
+        const line = document.createElement("p");
+        line.textContent = value;
+        deliveryBox.appendChild(line);
+      });
+    }
 
-      referenceOutput.textContent = reference;
-      resultBox.hidden = false;
-      statusText.textContent = "";
-      resultBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    async function callFunction(functionName, body) {
+      if (typeof SUPABASE_URL === "undefined" ||
+          typeof SUPABASE_PUBLISHABLE_KEY === "undefined") {
+        throw new Error("Supabase configuration is missing.");
+      }
+
+      const response = await fetch(
+        SUPABASE_URL + "/functions/v1/" + functionName,
+        {
+          method: "POST",
+         
+          body: JSON.stringify(body)
+        }
+      );
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Payment request failed.");
+      }
+
+      return result;
+    }
+
+    payButton.addEventListener("click", async () => {
+      if (!checkoutDraft || paymentInProgress) return;
+
+      paymentInProgress = true;
+      payButton.disabled = true;
+      payButton.textContent = "PREPARING SECURE PAYMENT…";
+      setStatus("Creating your secure payment session…");
+
+      try {
+        // This server function must calculate the price from trusted
+        // server-side product prices and create a Razorpay order.
+        const paymentOrder = await callFunction(
+          "create-payment-order",
+          checkoutDraft
+        );
+
+        if (!paymentOrder.key_id ||
+            !paymentOrder.razorpay_order_id ||
+            !paymentOrder.amount ||
+            !paymentOrder.currency) {
+          throw new Error("The server returned incomplete payment details.");
+        }
+
+        const options = {
+          key: paymentOrder.key_id,
+          amount: paymentOrder.amount,
+          currency: paymentOrder.currency,
+          name: "INFRN",
+          description: "INFRN order",
+          order_id: paymentOrder.razorpay_order_id,
+          prefill: {
+            name: checkoutDraft.name || "",
+            email: checkoutDraft.email || "",
+            contact: checkoutDraft.phone || ""
+          },
+          theme: {
+            color: "#d7ff43"
+          },
+          modal: {
+            ondismiss: () => {
+              paymentInProgress = false;
+              payButton.disabled = false;
+              payButton.textContent = "PAY SECURELY";
+              setStatus("Payment window closed. Your order has not been confirmed.");
+            }
+          },
+          handler: async paymentResponse => {
+            payButton.textContent = "VERIFYING PAYMENT…";
+            setStatus("Payment received. Confirming it securely…");
+
+            try {
+              const verified = await callFunction(
+                "verify-payment",
+                {
+                  ...paymentResponse,
+                  checkout: checkoutDraft
+                }
+              );
+
+              if (!verified.reference) {
+                throw new Error("Payment confirmed, but the order reference was not returned.");
+              }
+
+              document.getElementById("order-reference").textContent =
+                verified.reference;
+              resultBox.hidden = false;
+              setStatus("Your payment is confirmed and your order is saved.");
+
+              localStorage.removeItem("infrnCheckoutDraft");
+              localStorage.removeItem("infrnBag");
+
+              resultBox.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+              });
+            } catch (error) {
+              console.error(error);
+              setStatus(
+                "We couldn’t confirm the payment status. Don’t pay again yet. Contact INFRN with your Razorpay payment ID: " +
+                (paymentResponse.razorpay_payment_id || "not available"),
+                true
+              );
+            } finally {
+              paymentInProgress = false;
+              payButton.disabled = false;
+              payButton.textContent = "PAY SECURELY";
+            }
+          }
+        };
+
+        const razorpay = new Razorpay(options);
+
+        razorpay.on("payment.failed", event => {
+          paymentInProgress = false;
+          payButton.disabled = false;
+          payButton.textContent = "PAY SECURELY";
+          setStatus(
+            event.error?.description || "Payment failed. You can try again.",
+            true
+          );
+        });
+
+        setStatus("Razorpay is ready. Complete payment in the secure window.");
+        razorpay.open();
+      } catch (error) {
+        console.error(error);
+        paymentInProgress = false;
+        payButton.disabled = false;
+        payButton.textContent = "PAY SECURELY";
+        setStatus(error.message || "Could not start payment.", true);
+      }
     });
+
+    document.getElementById("menu-button").addEventListener("click", () => {
+      const menu = document.getElementById("navigation");
+      menu.hidden = !menu.hidden;
+      document.getElementById("menu-button").setAttribute(
+        "aria-expanded",
+        String(!menu.hidden)
+      );
+    });
+
+    showDraft();
   </script>
 </body>
 </html>

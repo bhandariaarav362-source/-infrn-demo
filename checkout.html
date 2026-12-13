@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Demo Checkout | INFRN</title>
+  <title>Checkout | INFRN</title>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 
@@ -49,13 +49,13 @@
       color: #aaa;
     }
 
-    .demo-warning,
+    .checkout-note,
     .checkout-message {
       color: #d7ff43;
       line-height: 1.6;
     }
 
-    .demo-submit {
+    .checkout-submit {
       width: 100%;
       margin-top: 24px;
       padding: 18px;
@@ -118,17 +118,16 @@
     </nav>
 
     <main class="checkout-page">
-      <p class="eyebrow">INFRN / DEMO CHECKOUT</p>
+      <p class="eyebrow">INFRN / CHECKOUT</p>
       <h1>Delivery details</h1>
-      <p class="demo-warning">
-        Demo only. No payment will be taken and no real order will be placed.
-        Use sample details while trying it.
+      <p class="checkout-note">
+        Enter your delivery details to continue.
       </p>
 
       <h2>Your items</h2>
       <div class="checkout-items" id="checkout-items"></div>
 
-      <form id="demo-checkout-form">
+      <form id="checkout-form">
         <label for="customer-name">Full name</label>
         <input id="customer-name" name="name" autocomplete="name" required>
 
@@ -148,20 +147,28 @@
         <input id="customer-city" name="city" autocomplete="address-level2"
                required>
 
+        <label for="customer-state">State</label>
+        <input id="customer-state" name="state"
+               autocomplete="address-level1" required>
+
+        <label for="customer-country">Country</label>
+        <input id="customer-country" name="country"
+               value="India" readonly required>
+
         <label for="customer-postal">Postal code</label>
         <input id="customer-postal" name="postal"
                autocomplete="postal-code" required>
 
-        <button class="demo-submit" type="submit">
+        <button class="checkout-submit" type="submit">
           CONTINUE TO PAYMENT
         </button>
       </form>
 
       <div class="checkout-result" id="checkout-result" hidden>
-        <h2>Demo reference created</h2>
+        <h2>Order reference</h2>
         <p>Your reference number is:</p>
         <strong id="reference-number"></strong>
-        <p>Save it to try the My Orders lookup. This is a demo, not a placed order.</p>
+        <p>Save it to check your order status.</p>
       </div>
 
       <p class="checkout-message" id="checkout-message" role="status"></p>
@@ -169,11 +176,12 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
   <script>
     const itemsBox = document.getElementById("checkout-items");
-    const form = document.getElementById("demo-checkout-form");
-    const resultBox = document.getElementById("checkout-result");
-    const referenceText = document.getElementById("reference-number");
+    const form = document.getElementById("checkout-form");
     const message = document.getElementById("checkout-message");
 
     function readBag() {
@@ -201,30 +209,32 @@
       });
     }
 
-   form.addEventListener("submit", event => {
-  event.preventDefault();
+    form.addEventListener("submit", event => {
+      event.preventDefault();
 
-  if (bag.length === 0) return;
+      if (bag.length === 0) return;
 
-  const data = new FormData(form);
+      const data = new FormData(form);
 
-  const checkoutDraft = {
-    name: data.get("name"),
-    email: data.get("email"),
-    phone: data.get("phone"),
-    address: data.get("address"),
-    city: data.get("city"),
-    postal: data.get("postal"),
-    items: bag
-  };
+      const checkoutDraft = {
+        name: data.get("name"),
+        email: data.get("email"),
+        phone: data.get("phone"),
+        address: data.get("address"),
+        city: data.get("city"),
+        state: data.get("state"),
+        postal: data.get("postal"),
+        country: data.get("country"),
+        items: bag
+      };
 
-  localStorage.setItem(
-    "infrnCheckoutDraft",
-    JSON.stringify(checkoutDraft)
-  );
+      localStorage.setItem(
+        "infrnCheckoutDraft",
+        JSON.stringify(checkoutDraft)
+      );
 
-  window.location.href = "payment.html";
-});
+      window.location.href = "payment.html";
+    });
   </script>
 </body>
 </html>

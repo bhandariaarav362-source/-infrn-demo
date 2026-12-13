@@ -1,16 +1,101 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080908">
+
   <title>INFRN | Collection</title>
   <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .collection-tabs {
+      display: flex;
+      gap: 12px;
+      margin: 32px 0 36px;
+    }
+
+    .collection-tab {
+      flex: 1;
+      padding: 18px 12px;
+      border: 1px solid #444;
+      background: transparent;
+      color: #aaa;
+      font: inherit;
+      font-weight: 800;
+      letter-spacing: 2px;
+      cursor: pointer;
+    }
+
+    .collection-tab.active {
+      background: #c6ff00;
+      color: #080908;
+      border-color: #c6ff00;
+    }
+
+    .collection-empty {
+      text-align: center;
+      padding: 60px 15px;
+      color: #aaa;
+    }
+
+    .collection-empty[hidden] {
+      display: none;
+    }
+.category-filters {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 0 15px;
+  margin: -10px 0 30px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.category-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.category-filter {
+  flex: 0 0 auto;
+  padding: 12px 17px;
+  border: 1px solid #3a3a3a;
+  border-radius: 30px;
+  background: transparent;
+  color: #aaa;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.category-filter.active {
+  background: #c6ff00;
+  border-color: #c6ff00;
+  color: #080908;
+}
+
+.category-filter:active {
+  transform: scale(0.96);
+}
+  </style>
 </head>
+
 <body>
   <main class="catalog">
+
     <header class="catalog-header">
-      <a class="catalog-logo" href="index.html">INFRN</a>
-      <a class="catalog-back" href="index.html">← Home</a>
+      <a class="catalog-logo" href="index.html">
+        INFRN
+      </a>
+      <a class="catalog-back" href="index.html">
+        ← Home
+      </a>
     </header>
 
     <section class="catalog-intro">
@@ -19,18 +104,82 @@
       <p>Explore the pieces.</p>
     </section>
 
-    <section class="example-grid" aria-label="Example products">
-      <a class="example-card" href="product.html?item=01"><span>01</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=02"><span>02</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=03"><span>03</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=04"><span>04</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=05"><span>05</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=06"><span>06</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=07"><span>07</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=08"><span>08</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=09"><span>09</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
-      <a class="example-card" href="product.html?item=10"><span>10</span><strong>Example</strong><small>VIEW PIECE ↗</small></a>
+    <!-- MEN / WOMEN BUTTONS -->
+    <div class="collection-tabs"
+         role="group"
+         aria-label="Choose collection">
+
+      <button
+        id="men-tab"
+        class="collection-tab active"
+        type="button"
+        aria-pressed="true">
+        MEN
+      </button>
+
+      <button
+        id="women-tab"
+        class="collection-tab"
+        type="button"
+        aria-pressed="false">
+        WOMEN
+      </button>
+
+    </div>
+<!-- CATEGORY FILTERS -->
+<div class="category-filters"
+     id="category-filters"
+     role="group"
+     aria-label="Filter by clothing category">
+
+  <button class="category-filter active"
+          data-category="all"
+          type="button">
+    ALL
+  </button>
+
+  <button class="category-filter"
+          data-category="hoodies"
+          type="button">
+    HOODIES
+  </button>
+
+  <button class="category-filter"
+          data-category="tops"
+          type="button">
+    T-SHIRTS & TANK TOPS
+  </button>
+
+  <button class="category-filter"
+          data-category="bottoms"
+          type="button">
+    BOTTOMS
+  </button>
+
+  <button class="category-filter"
+          data-category="long-sleeves"
+          type="button">
+    LONG SLEEVES
+  </button>
+
+</div>
+    <!-- PRODUCT GRID -->
+    <section
+      class="product-grid"
+      id="collection-products"
+      aria-label="INFRN products">
     </section>
+
+    <p
+      id="collection-empty"
+      class="collection-empty"
+      hidden>
+      No pieces available in this collection yet.
+    </p>
+
   </main>
+
+  <script src="products.js"></script>
+  <script src="catalog-render.js" defer></script>
 </body>
 </html>

@@ -1,45 +1,115 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>INFRN | Example</title>
+  <title>INFRN | Product</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="products.js" defer></script>
   <script src="script.js" defer></script>
+ <script src="product-page.js" defer></script>
 </head>
 <body>
+<div class="sale-banner" role="status" aria-label="Sale is live. Get up to 35% off.">
+  <div class="sale-banner__track" aria-hidden="true">
+    <span>SALE IS LIVE <b>·</b> GET UP TO 35% OFF</span>
+    <span>SALE IS LIVE <b>·</b> GET UP TO 35% OFF</span>
+  </div>
+</div>
   <main class="example-product">
     <header class="catalog-header">
       <a class="catalog-logo" href="index.html">INFRN</a>
       <a class="catalog-back" href="collection.html">← Collection</a>
     </header>
 
-    <section class="example-detail">
-      <div class="example-detail-image" aria-label="Product image placeholder">
-        <span>EXAMPLE</span>
+  <section class="example-detail" id="product-detail">
+      <div class="product-gallery">
+
+        <div class="example-detail-image" id="main-image">
+          <span>IMAGE COMING SOON</span>
+        </div>
+        <div class="product-thumbnails" id="product-thumbnails"></div>
       </div>
 
       <div class="example-detail-info">
-        <p class="eyebrow">INFRN / EXAMPLE</p>
-        <h1>Example</h1>
-        <p class="example-price">Price coming later</p>
+        <p class="eyebrow" id="product-category"></p>
+        <h1 id="product-name"></h1>
+        <p class="example-price" id="product-price"></p>
+<a
+  class="product-offer__button"
+  href="https://wa.me/919988777075?text=Hi%20INFRN%21%20I%27d%20like%20to%20inquire%20about%20getting%20up%20to%20Rs.%20800%20off."
+  target="_blank"
+  rel="noopener noreferrer">
+  INQUIRE &amp; GET UP TO ₹800 OFF
+</a>
+       
+<div class="size-section">
+  <div class="size-heading">
+    <label class="size-label" id="size-label">
+      SELECT SIZE
+    </label>
+  </div>
 
-        <label class="size-label" for="size">Choose a size</label>
-        <select id="size" name="size">
-          <option value="">Select size</option>
-          <option value="S">S</option>
-          <option value="M">M</option>
-          <option value="L">L</option>
-          <option value="XL">XL</option>
-        </select>
+  <div
+    class="size-options"
+    id="size-options"
+    role="group"
+    aria-labelledby="size-label">
+  </div>
+
+  <select id="size" name="size" class="visually-hidden"
+          aria-label="Selected size">
+    <option value="">Select size</option>
+  </select>
+</div>
+
 
         <button class="button button-green" id="add-to-bag" type="button">
           ADD TO BAG
         </button>
-
+<div></div>
         <p id="bag-message" class="bag-note" aria-live="polite"></p>
       </div>
     </section>
+
+    <p id="product-error" class="bag-note" role="status"></p>
   </main>
+<a href="https://wa.me/919988777075?text=Hi%20INFRN!%20I%20have%20a%20question."
+   class="whatsapp-float"
+   target="_blank"
+   rel="noopener noreferrer">
+   <svg viewBox="0 0 24 24" width="24" height="24"
+        fill="none" stroke="currentColor"
+        stroke-width="2">
+     <path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/>
+     <path d="M8 9c0 4 3 7 7 7"/>
+   </svg>
+   CONTACT US
+</a>
+<div id="salePopup" class="sale-overlay">
+    <div class="sale-popup">
+        
+
+        <h2>WHATSAPP SALE 
+             <br>IS LIVE</h2>
+
+
+
+        <p>Contact us directly on WhatsApp to get an exclusive offer on this product.</p>
+
+        <a class="sale-claim"
+           href="https://wa.me/919988777075?text=Hi%20INFRN!%20I%20want%20to%20claim%20my%20exclusive%20discount."
+           target="_blank"
+           rel="noopener noreferrer">
+            CLAIM MY OFFER
+        </a>
+
+        <button class="sale-dismiss"
+            onclick="document.getElementById('salePopup').style.display='none'">
+            No thanks, continue shopping
+        </button>
+    </div>
+</div>
 </body>
 </html>
